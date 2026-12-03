@@ -43,6 +43,7 @@ select,input,textarea{width:100%;background:#0e0e0e;color:var(--white);border:1p
 .est-link{margin:0;font-size:13px;color:var(--muted);text-align:center}.est-link a{color:var(--orange);font-weight:800;text-decoration:none;white-space:nowrap}.est-link a:hover{text-decoration:underline}.plan-contact{grid-template-columns:1fr!important;max-width:780px}
 .foot-box{display:flex;flex-direction:column;gap:10px}.foot-box .b-label{margin:0}.foot-row{display:flex;flex-wrap:wrap;gap:14px 28px}.foot-sub{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.seg.chips{margin-top:8px;gap:8px}.seg .chip-btn{min-width:64px}
 #contact-form input,#contact-form textarea,#revealCode{border:1.5px solid var(--orange);box-shadow:0 0 0 3px rgba(255,121,0,.12),0 0 16px rgba(255,121,0,.12);transition:box-shadow .2s,border-color .2s}#contact-form input:focus,#contact-form textarea:focus,#revealCode:focus{outline:none;border-color:#ffa24d;box-shadow:0 0 0 4px rgba(255,121,0,.28),0 0 22px rgba(255,121,0,.3)}
+#contact-form textarea{overflow:hidden;resize:none;flex:none}
 /* selected / pressed buttons */
 :root{--sel:#5B6E2C;--sel-d:#3c4a1c}
 .est-card.on .est-pick,.chip-btn.on,.filter.active,.addon.on,.menu-toggle[aria-expanded="true"]{background:var(--sel)!important;border-color:var(--sel)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 var(--sel-d)!important}
@@ -82,12 +83,12 @@ var o=OFFER[t];document.getElementById('giftTitle').textContent=o.title;var gt=d
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='copyCode'){var t=document.getElementById('bookedCode').textContent;try{navigator.clipboard.writeText(t);e.target.textContent='Copied ✓'}catch(_){e.target.textContent='Select and copy the code'}}});
 </script>
 <script>
-const details=document.querySelector('#contact-form textarea[name="details"]'),nameIn=document.querySelector('#contact-form input[name="name"]'),footLink=document.querySelector('#footageLink');let briefEdited=false;
+const details=document.querySelector('#contact-form textarea[name="details"]'),nameIn=document.querySelector('#contact-form input[name="name"]'),footLink=document.querySelector('#footageLink');let briefEdited=false;function fitTA(){if(!details)return;details.style.height='auto';details.style.height=(details.scrollHeight+2)+'px'}if(details){details.addEventListener('input',fitTA);addEventListener('resize',fitTA)}
 function segVal(k){const b=document.querySelector('.seg[data-seg="'+k+'"] .chip-btn.on');return b?b.textContent:''}
 function brief(){if(!details||briefEdited)return;const e=window.__est,r=e?e.calc():{items:[]},F=n=>'₹'+Number(n).toLocaleString('en-IN'),nm=(nameIn&&nameIn.value.trim())||'[your name]',L=["Hi Prasad, I'm "+nm+' from [brand / agency].',''],X=[],lk=footLink?footLink.value.trim():'',ft=segVal('ftype'),rs=segVal('res');
 if(lk)X.push('• Footage link: '+lk);if(ft)X.push('• Footage type: '+ft);if(rs)X.push('• Resolution: '+rs);
 if(r.items.length){L.push("I'd like a quote for:");r.items.forEach(it=>{let t='• '+it.s.name+': '+it.qty+' '+(it.qty===1?it.s.unit:it.s.units)+' × '+F(it.s.price)+' = '+F(it.base);if(it.extra)t+=' (+ Captions / Motion Graphics: '+it.qty+' × '+F(300)+' = '+F(it.ex)+')';if(it.s.est)t+=' [estimate, price not final]';L.push(t)});X.forEach(x=>L.push(x));L.push('','Estimated Total: '+F(r.total),'','IMPORTANT: This is an estimated bill only. The final price will be confirmed after reviewing the footage, project requirements, and editing complexity.')}else{L.push("I'd like a quote for my project.");if(X.length){L.push('','Footage details:');X.forEach(x=>L.push(x))}}
-L.push('','When could we start?');details.value=L.join('\n').replace(/\n(?=• )/g,'\n\n')}
+L.push('','When could we start?');details.value=L.join('\n').replace(/\n(?=• )/g,'\n\n');fitTA()}
 if(details)details.addEventListener('input',()=>{briefEdited=true});if(nameIn)nameIn.addEventListener('input',brief);if(footLink)footLink.addEventListener('input',brief);
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip-btn');if(!b)return;const was=b.classList.contains('on');g.querySelectorAll('.chip-btn').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});if(!was){b.classList.add('on');b.setAttribute('aria-pressed','true')}brief()}));
 document.addEventListener('estchange',brief);offerRefresh();brief();
