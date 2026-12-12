@@ -32,6 +32,7 @@ select,input,textarea{width:100%;background:#0e0e0e;color:var(--white);border:1p
 .est-desc{margin:0;color:var(--muted);font-size:14px;line-height:1.45}.est-note{margin:0;font-size:13px;line-height:1.4;color:#ffd98a;background:rgba(255,121,0,.1);border:1px solid rgba(255,121,0,.28);border-radius:10px;padding:8px 10px}
 .est-extra{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:14px;line-height:1.3;transition:border-color .2s,background .2s}.est-extra:hover{border-color:rgba(255,121,0,.5)}.est-extra input{width:18px;height:18px;accent-color:var(--orange);flex:none}.est-extra.on{border-color:var(--orange);background:rgba(255,121,0,.1)}.est-extra b{color:var(--orange);white-space:nowrap}.est-extra span{flex:1}
 .est-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:4px;flex-wrap:wrap}.est-qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:30px;overflow:hidden;background:rgba(0,0,0,.25)}.est-qty button{width:40px;height:40px;border:0;background:transparent;color:#fff;font-size:20px;font-weight:800;cursor:pointer;transition:background .15s,color .15s}.est-qty button:hover{background:rgba(255,121,0,.2);color:var(--orange)}.est-qty button:active{background:var(--orange);color:#fff}.est-qty output{min-width:38px;text-align:center;font-weight:800;font-size:16px}
+.est-fix{align-self:flex-start;border:1px solid var(--orange);background:transparent;color:var(--orange);border-radius:30px;padding:9px 16px;font-weight:800;font-size:13px;cursor:pointer;transition:background .2s,transform .12s}.est-fix:hover{background:rgba(255,121,0,.15)}.est-fix:active{transform:translateY(2px) scale(.97)}.est-off{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--orange);border-radius:20px;padding:3px 8px}.est-off[hidden]{display:none}
 .est-pick{border:1px solid var(--orange);background:transparent;color:var(--orange);border-radius:30px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer;transition:background .2s,color .2s,transform .12s}.est-pick:hover{background:rgba(255,121,0,.15)}.est-pick:active{transform:translateY(2px) scale(.97)}.est-card.on .est-pick{background:var(--orange);color:#fff}
 .est-summary{position:sticky;top:90px;border:1px solid rgba(255,121,0,.4);border-radius:18px;padding:20px;background:linear-gradient(180deg,rgba(255,121,0,.08),var(--panel));display:flex;flex-direction:column;gap:14px}.est-sum-head{display:flex;justify-content:space-between;align-items:center;font-size:18px}.est-count{font-size:12px;font-weight:800;color:var(--orange);background:rgba(255,121,0,.12);border-radius:20px;padding:4px 10px}
 .est-lines{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto}.est-empty{margin:0;color:var(--muted);font-size:14px;text-align:center;padding:18px 6px;border:1px dashed var(--line);border-radius:12px}
@@ -111,7 +112,7 @@ const details=document.querySelector('#contact-form textarea[name="details"]'),n
 function segVal(k){const b=document.querySelector('.seg[data-seg="'+k+'"] .chip-btn.on');return b?b.textContent:''}
 function brief(){if(!details||briefEdited)return;const e=window.__est,r=e?e.calc():{items:[]},F=n=>'₹'+Number(n).toLocaleString('en-IN'),nm=(nameIn&&nameIn.value.trim())||'[your name]',L=["Hi Prasad, I'm "+nm+' from [brand / agency].',''],X=[],lk=footLink?footLink.value.trim():'',ft=segVal('ftype'),rs=segVal('res');
 if(lk)X.push('• Footage link: '+lk);if(ft)X.push('• Footage type: '+ft);if(rs)X.push('• Resolution: '+rs);
-if(r.items.length){L.push("I'd like a quote for:");r.items.forEach(it=>{let t='• '+it.s.name+': '+it.qty+' '+(it.qty===1?it.s.unit:it.s.units)+' × '+F(it.s.price)+' = '+F(it.base);if(it.extra)t+=' (+ Captions / Motion Graphics: '+it.qty+' × '+F(300)+' = '+F(it.ex)+')';if(it.s.est)t+=' [estimate, price not final]';L.push(t)});X.forEach(x=>L.push(x));L.push('','Estimated Total: '+F(r.total),'','IMPORTANT: This is an estimated bill only. The final price will be confirmed after reviewing the footage, project requirements, and editing complexity.')}else{L.push("I'd like a quote for my project.");if(X.length){L.push('','Footage details:');X.forEach(x=>L.push(x))}}
+if(r.items.length){L.push("I'd like a quote for:");r.items.forEach(it=>{let t='• '+it.s.name+': '+it.qty+' '+(it.qty===1?it.s.unit:it.s.units)+' × '+F(it.unit)+' = '+F(it.base);if(it.extra)t+=' (+ Captions / Motion Graphics: '+it.qty+' × '+F(300)+' = '+F(it.ex)+')';if(it.s.est)t+=' [estimate, price not final]';L.push(t)});X.forEach(x=>L.push(x));L.push('','Estimated Total: '+F(r.total),'','IMPORTANT: This is an estimated bill only. The final price will be confirmed after reviewing the footage, project requirements, and editing complexity.')}else{L.push("I'd like a quote for my project.");if(X.length){L.push('','Footage details:');X.forEach(x=>L.push(x))}}
 L.push('','When could we start?');details.value=L.join('\n').replace(/\n(?=• )/g,'\n\n');fitTA()}
 if(details)details.addEventListener('input',()=>{briefEdited=true});if(nameIn)nameIn.addEventListener('input',brief);if(footLink)footLink.addEventListener('input',brief);
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip-btn');if(!b)return;const was=b.classList.contains('on');g.querySelectorAll('.chip-btn').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});if(!was){b.classList.add('on');b.setAttribute('aria-pressed','true')}brief()}));
@@ -163,39 +164,40 @@ if(!fine){
 var FMT=function(n){return '₹'+Number(n).toLocaleString('en-IN')};
 var EXTRA=300;
 var SERVICES=[
-{id:'reels',name:'Instagram Reels',price:699,unit:'reel',units:'reels',per:'per reel',desc:'Basic editing for short-form reels.',tag:'30\u201360 sec',extra:true,combo:1000},
+{id:'reels',name:'Instagram Reels',price:699,unit:'reel',units:'reels',per:'per reel',desc:'Basic editing for short-form reels.',tag:'30\u201360 sec',extra:true,combo:1000,fix:true},
 {id:'wedhl',name:'Wedding Highlights',price:2699,unit:'video',units:'videos',per:'per video',desc:'Cinematic highlight film, 4 to 5 minutes long.',tag:'4–5 min'},
 {id:'wedtz',name:'Wedding Teaser',price:699,unit:'teaser',units:'teasers',per:'per teaser',desc:'A 60-second teaser to share the story of the day.',tag:'60 sec'},
 {id:'trad',name:'Traditional Video',price:1299,unit:'video',units:'videos',per:'estimated price',from:true,desc:'Classic full-coverage traditional wedding video edit.',tag:'30\u201360 min',note:'Price is not final. It depends on footage length and editing requirements.',est:true},
 {id:'pod',name:'Podcast Editing',price:2500,unit:'project',units:'projects',per:'estimated price',from:true,desc:'Clean cuts, audio polish and a professional finish.',note:'Price is not final. It depends on footage length and editing requirements.',est:true},
 {id:'ai',name:'AI Generated Video',price:1800,unit:'video',units:'videos',per:'per video',desc:'30-second AI generated video.',tag:'30 sec',extra:true,combo:2100}
 ];
-var state={};SERVICES.forEach(function(s){state[s.id]={on:false,qty:1,extra:false}});
+var state={};SERVICES.forEach(function(s){state[s.id]={on:false,qty:1,extra:false,hit:0,price:s.fix?0:s.price}});
 var $=function(id){return document.getElementById(id)};
 var cards=$('estCards');if(!cards)return;
 var els={};
 function calc(){
  var items=[],sub=0,add=0;
  SERVICES.forEach(function(s){var st=state[s.id];if(!st.on)return;
-  var base=s.price*st.qty,ex=(s.extra&&st.extra)?EXTRA*st.qty:0;
-  items.push({s:s,qty:st.qty,extra:s.extra&&st.extra,base:base,ex:ex,total:base+ex});sub+=base;add+=ex});
+  var up=s.fix?st.price:s.price,base=up*st.qty,ex=(s.extra&&st.extra)?EXTRA*st.qty:0;
+  items.push({s:s,unit:up,qty:st.qty,extra:s.extra&&st.extra,base:base,ex:ex,total:base+ex});sub+=base;add+=ex});
  return{items:items,sub:sub,add:add,total:sub+add}}
 function build(){
  SERVICES.forEach(function(s){
   var c=document.createElement('div');c.className='est-card';c.id='est-'+s.id;
   c.innerHTML='<div class="est-top"><h3 class="est-name"></h3>'+(s.tag?'<span class="est-tag"></span>':'')+'</div>'+
-   '<div class="est-price">'+(s.from?'<span class="est-from">Starting from</span>':'')+'<strong></strong><span></span></div><p class="est-desc"></p>'+
+   '<div class="est-price">'+(s.from?'<span class="est-from">Starting from</span>':'')+'<strong></strong><span></span>'+(s.fix?'<em class="est-off" hidden></em>':'')+'</div>'+(s.fix?'<button type="button" class="est-fix">Fix your amount</button>':'')+'<p class="est-desc"></p>'+
    (s.note?'<p class="est-note"></p>':'')+
    (s.extra?'<label class="est-extra"><input type="checkbox"><span>Add Captions / Motion Graphics</span><b></b></label>':'')+
    '<div class="est-foot"><div class="est-qty" role="group"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><output>1</output><button type="button" data-d="1" aria-label="Increase quantity">+</button></div><button type="button" class="est-pick" aria-pressed="false">Select</button></div>';
   c.querySelector('.est-name').textContent=s.name;
   if(s.tag)c.querySelector('.est-tag').textContent=s.tag;
-  c.querySelector('.est-price strong').textContent=FMT(s.price);c.querySelector('.est-price > span:last-child').textContent=s.per;
+  c.querySelector('.est-price strong').textContent=FMT(s.fix?0:s.price);c.querySelector('.est-price > span:last-of-type').textContent=s.per;
   c.querySelector('.est-desc').textContent=s.desc;
   if(s.note)c.querySelector('.est-note').textContent=s.note;
   if(s.extra)c.querySelector('.est-extra b').textContent='+'+FMT(EXTRA)+' each';
   cards.appendChild(c);
-  var out=c.querySelector('output');els[s.id]={c:c,out:out,pick:c.querySelector('.est-pick'),extra:c.querySelector('.est-extra'),cb:c.querySelector('.est-extra input')};
+  var out=c.querySelector('output');els[s.id]={fix:c.querySelector('.est-fix'),off:c.querySelector('.est-off'),amt:c.querySelector('.est-price strong'),c:c,out:out,pick:c.querySelector('.est-pick'),extra:c.querySelector('.est-extra'),cb:c.querySelector('.est-extra input')};
+  if(s.fix)els[s.id].fix.addEventListener('click',function(){var st=state[s.id];st.hit=st.hit%4+1;st.price=[1000,800,700,600][st.hit-1];st.on=true;render()});
   c.querySelector('.est-pick').addEventListener('click',function(){state[s.id].on=!state[s.id].on;render()});
   c.querySelectorAll('.est-qty button').forEach(function(b){b.addEventListener('click',function(){var st=state[s.id];st.qty=Math.max(1,Math.min(99,st.qty+(+b.dataset.d)));st.on=true;render()})});
   if(s.extra)els[s.id].cb.addEventListener('change',function(){var st=state[s.id];st.extra=this.checked;st.on=true;render()});
@@ -203,13 +205,13 @@ function build(){
 var lastTotal=0;
 function render(){
  var r=calc();
- SERVICES.forEach(function(s){var st=state[s.id],e=els[s.id];e.c.classList.toggle('on',st.on);e.out.textContent=st.qty;e.pick.textContent=st.on?'Selected ✓':'Select';e.pick.setAttribute('aria-pressed',st.on?'true':'false');if(e.cb){e.cb.checked=st.extra;e.extra.classList.toggle('on',st.extra)}});
+ SERVICES.forEach(function(s){var st=state[s.id],e=els[s.id];e.c.classList.toggle('on',st.on);e.out.textContent=st.qty;e.pick.textContent=st.on?'Selected ✓':'Select';e.pick.setAttribute('aria-pressed',st.on?'true':'false');if(e.fix){e.amt.textContent=FMT(st.price);var pc=[0,0,20,30,40][st.hit];e.off.hidden=!pc;e.off.textContent=pc?pc+'% OFF':'';e.fix.textContent=st.hit?'Fix your amount ('+st.hit+'/4)':'Fix your amount'}if(e.cb){e.cb.checked=st.extra;e.extra.classList.toggle('on',st.extra)}});
  var L=$('estLines');L.innerHTML='';
  if(!r.items.length){var p=document.createElement('p');p.className='est-empty';p.textContent='Select a service to see your estimated bill.';L.appendChild(p)}
  r.items.forEach(function(it){var d=document.createElement('div');d.className='est-line';
   var h=document.createElement('h4');h.textContent=it.s.name;if(it.s.est){var n=document.createElement('span');n.className='nf';n.textContent='ESTIMATE · NOT FINAL';h.appendChild(n)}d.appendChild(h);
   function row(cls,l,v){var x=document.createElement('div');x.className='r '+cls;var a=document.createElement('span'),b=document.createElement('b');a.textContent=l;b.textContent=v;x.appendChild(a);x.appendChild(b);d.appendChild(x)}
-  row('',it.qty+' '+(it.qty===1?it.s.unit:it.s.units)+' × '+FMT(it.s.price),FMT(it.base));
+  row('',it.qty+' '+(it.qty===1?it.s.unit:it.s.units)+' × '+FMT(it.unit),FMT(it.base));
   if(it.extra)row('add','+ Captions / Motion Graphics: '+it.qty+' × '+FMT(EXTRA),FMT(it.ex));
   row('sub','Subtotal',FMT(it.total));L.appendChild(d)});
  $('estCount').textContent=r.items.length+' selected';
