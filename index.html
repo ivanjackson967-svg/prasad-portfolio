@@ -248,16 +248,27 @@ if(fine&&!reduce){
 <div class="wf-modal" id="wfModal" role="dialog" aria-modal="true" aria-label="Video player"><button class="wf-x" type="button" id="wfClose" aria-label="Close video">×</button><div class="wf-box" id="wfBox"></div></div>
 <script>(function(){var m=document.getElementById("wfModal"),b=document.getElementById("wfBox");if(!m)return;function close(){m.classList.remove("open");b.innerHTML="";document.body.style.overflow="";if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&m.classList.contains("open"))close()});document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".wf-card");if(c){b.innerHTML='<iframe src="https://drive.google.com/file/d/'+c.dataset.id+'/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>';m.classList.add("open");document.body.style.overflow="hidden";if(m.requestFullscreen)m.requestFullscreen({navigationUI:"hide"}).catch(function(){});return}if(e.target===m||e.target.id==="wfClose")close()});addEventListener("keydown",function(e){if(e.key==="Escape")close()})})();</script>
 <script>
-/* button click sound + release feel */
+/* button click sound + haptics + release feel */
 (function(){
-var AC=window.AudioContext||window.webkitAudioContext,ctx=null,SEL='button,.btn,a[href],[role="button"],summary,label.est-extra,.menu-toggle';
+var AC=window.AudioContext||window.webkitAudioContext,ctx=null,nb=null,SEL='button,.btn,a[href],[role="button"],summary,label.est-extra,.menu-toggle';
 function ac(){if(!AC)return null;if(!ctx){try{ctx=new AC()}catch(_){return null}}if(ctx.state==='suspended'){try{ctx.resume()}catch(_){}}return ctx}
-function tick(f1,f2,dur,vol){var c=ac();if(!c)return;try{var t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02)}catch(_){}}
+function noise(c){if(!nb||nb.sampleRate!==c.sampleRate){var n=Math.floor(c.sampleRate*.05),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;nb=b}return nb}
+function click(c,dest,t,down){
+ var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise(c);f.type='bandpass';f.frequency.value=down?2600:4200;f.Q.value=.9;
+ g.gain.setValueAtTime(down?.9:.45,t);g.gain.exponentialRampToValueAtTime(.001,t+(down?.016:.01));s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+.03);
+ if(down){var o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(90,t+.03);og.gain.setValueAtTime(.35,t);og.gain.exponentialRampToValueAtTime(.001,t+.035);o.connect(og);og.connect(dest);o.start(t);o.stop(t+.045)}
+}
+function play(down){var c=ac();if(!c)return;try{click(c,c.destination,c.currentTime,down)}catch(_){}}
+var hap=null;
+function buzz(ms){
+ if(navigator.vibrate){try{navigator.vibrate(ms)}catch(_){}return}
+ try{if(!hap){hap=document.createElement('label');hap.setAttribute('aria-hidden','true');hap.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');hap.appendChild(i);document.body.appendChild(hap)}hap.click()}catch(_){}
+}
 function target(e){var el=e.target&&e.target.closest?e.target.closest(SEL):null;return el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'?el:null}
-addEventListener('pointerdown',function(e){if(e.button>0)return;if(target(e))tick(1500,650,.045,.07)},{passive:true});
+addEventListener('pointerdown',function(e){if(e.button>0)return;if(!target(e))return;play(true);if(e.pointerType==='touch'||e.pointerType==='pen')buzz(14)},{passive:true});
 addEventListener('click',function(e){var el=target(e);if(!el)return;
- if(e.detail===0)tick(1500,650,.045,.07);
- setTimeout(function(){tick(2300,1500,.03,.035)},60);
+ if(e.detail===0)play(true);
+ setTimeout(function(){play(false)},70);
  if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{el.animate([{transform:'scale(.95)'},{transform:'scale(1.045)',offset:.55},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}catch(_){}}
 },true);
 })();
