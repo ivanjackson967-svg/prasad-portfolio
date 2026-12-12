@@ -198,7 +198,7 @@ function build(){
   cards.appendChild(c);
   var out=c.querySelector('output');els[s.id]={fix:c.querySelector('.est-fix'),amt:c.querySelector('.est-price strong'),c:c,out:out,pick:c.querySelector('.est-pick'),extra:c.querySelector('.est-extra'),cb:c.querySelector('.est-extra input')};
   if(s.fix)els[s.id].fix.addEventListener('click',function(){var st=state[s.id];st.hit=st.hit%4+1;st.price=[1000,800,700,600][st.hit-1];st.on=true;render()});
-  c.querySelector('.est-pick').addEventListener('click',function(){state[s.id].on=!state[s.id].on;render()});
+  c.querySelector('.est-pick').addEventListener('click',function(){var st=state[s.id];st.on=!st.on;if(!st.on&&s.fix){st.hit=0;st.price=0}render()});
   c.querySelectorAll('.est-qty button').forEach(function(b){b.addEventListener('click',function(){var st=state[s.id];st.qty=Math.max(1,Math.min(99,st.qty+(+b.dataset.d)));st.on=true;render()})});
   if(s.extra)els[s.id].cb.addEventListener('change',function(){var st=state[s.id];st.extra=this.checked;st.on=true;render()});
  })}
