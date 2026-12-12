@@ -247,4 +247,19 @@ if(fine&&!reduce){
 </script>
 <div class="wf-modal" id="wfModal" role="dialog" aria-modal="true" aria-label="Video player"><button class="wf-x" type="button" id="wfClose" aria-label="Close video">×</button><div class="wf-box" id="wfBox"></div></div>
 <script>(function(){var m=document.getElementById("wfModal"),b=document.getElementById("wfBox");if(!m)return;function close(){m.classList.remove("open");b.innerHTML="";document.body.style.overflow="";if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&m.classList.contains("open"))close()});document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".wf-card");if(c){b.innerHTML='<iframe src="https://drive.google.com/file/d/'+c.dataset.id+'/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>';m.classList.add("open");document.body.style.overflow="hidden";if(m.requestFullscreen)m.requestFullscreen({navigationUI:"hide"}).catch(function(){});return}if(e.target===m||e.target.id==="wfClose")close()});addEventListener("keydown",function(e){if(e.key==="Escape")close()})})();</script>
+<script>
+/* button click sound + release feel */
+(function(){
+var AC=window.AudioContext||window.webkitAudioContext,ctx=null,SEL='button,.btn,a[href],[role="button"],summary,label.est-extra,.menu-toggle';
+function ac(){if(!AC)return null;if(!ctx){try{ctx=new AC()}catch(_){return null}}if(ctx.state==='suspended'){try{ctx.resume()}catch(_){}}return ctx}
+function tick(f1,f2,dur,vol){var c=ac();if(!c)return;try{var t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02)}catch(_){}}
+function target(e){var el=e.target&&e.target.closest?e.target.closest(SEL):null;return el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'?el:null}
+addEventListener('pointerdown',function(e){if(e.button>0)return;if(target(e))tick(1500,650,.045,.07)},{passive:true});
+addEventListener('click',function(e){var el=target(e);if(!el)return;
+ if(e.detail===0)tick(1500,650,.045,.07);
+ setTimeout(function(){tick(2300,1500,.03,.035)},60);
+ if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{el.animate([{transform:'scale(.95)'},{transform:'scale(1.045)',offset:.55},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}catch(_){}}
+},true);
+})();
+</script>
 </body></html>
