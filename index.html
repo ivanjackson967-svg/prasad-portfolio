@@ -115,7 +115,7 @@ const details=document.querySelector('#contact-form textarea[name="details"]'),n
 function segVal(k){const b=document.querySelector('.seg[data-seg="'+k+'"] .chip-btn.on');return b?b.textContent:''}
 function brief(){if(!details||briefEdited)return;const e=window.__est,r=e?e.calc():{items:[]},F=n=>'₹'+Number(n).toLocaleString('en-IN'),nm=(nameIn&&nameIn.value.trim())||'[your name]',L=["Hi Prasad, I'm "+nm+' from [brand / agency].',''],X=[],lk=footLink?footLink.value.trim():'',ft=segVal('ftype'),rs=segVal('res');
 if(lk)X.push('• Footage link: '+lk);if(ft)X.push('• Footage type: '+ft);if(rs)X.push('• Resolution: '+rs);
-if(r.items.length){L.push("I'd like a quote for:");r.items.forEach(it=>{let t='• '+it.s.name+(it.tier?' ('+it.tier+')':'')+': '+it.qty+' '+(it.qty===1?it.s.unit:it.s.units)+' × '+F(it.unit)+(it.off?' ('+it.off+'% off)':'')+' = '+F(it.base);if(it.extra)t+=' (+ Captions / Motion Graphics: '+it.qty+' × '+F(300)+' = '+F(it.ex)+')';if(it.s.est)t+=' [estimate, price not final]';L.push(t)});X.forEach(x=>L.push(x));L.push('','Estimated Total: '+F(r.total),'','IMPORTANT: This is an estimated bill only. The final price will be confirmed after reviewing the footage, project requirements, and editing complexity.')}else{L.push("I'd like a quote for my project.");if(X.length){L.push('','Footage details:');X.forEach(x=>L.push(x))}}
+if(r.items.length){L.push("I'd like a quote for:");r.items.forEach(it=>{let t='• '+it.s.name+(it.tier?' ('+it.tier+')':'')+': '+it.qty+' '+(it.qty===1?it.s.unit:it.s.units)+' × '+F(it.off?it.list:it.unit)+(it.off?', '+it.off+'% off (−'+F((it.list-it.unit)*it.qty)+')':'')+' = '+F(it.base);if(it.extra)t+=' (+ Captions / Motion Graphics: '+it.qty+' × '+F(300)+' = '+F(it.ex)+')';if(it.s.est)t+=' [estimate, price not final]';L.push(t)});X.forEach(x=>L.push(x));L.push('','Estimated Total: '+F(r.total),'','IMPORTANT: This is an estimated bill only. The final price will be confirmed after reviewing the footage, project requirements, and editing complexity.')}else{L.push("I'd like a quote for my project.");if(X.length){L.push('','Footage details:');X.forEach(x=>L.push(x))}}
 L.push('','When could we start?');details.value=L.join('\n').replace(/\n(?=• )/g,'\n\n');fitTA()}
 if(details)details.addEventListener('input',()=>{briefEdited=true});if(nameIn)nameIn.addEventListener('input',brief);if(footLink)footLink.addEventListener('input',brief);
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip-btn');if(!b)return;const was=b.classList.contains('on');g.querySelectorAll('.chip-btn').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});if(!was){b.classList.add('on');b.setAttribute('aria-pressed','true')}brief()}));
@@ -182,7 +182,7 @@ function calc(){
  var items=[],sub=0,add=0;
  SERVICES.forEach(function(s){var st=state[s.id];if(!st.on)return;
   var up=s.fix?st.price:s.price,base=up*st.qty,ex=(s.extra&&st.extra)?EXTRA*st.qty:0;
-  items.push({s:s,tier:(s.fix&&st.hit)?s.tiers[st.hit-1][0]:'',off:(s.fix&&st.hit)?s.tiers[st.hit-1][2]:0,unit:up,qty:st.qty,extra:s.extra&&st.extra,base:base,ex:ex,total:base+ex});sub+=base;add+=ex});
+  items.push({s:s,tier:(s.fix&&st.hit)?s.tiers[st.hit-1][0]:'',list:(s.fix&&st.hit)?s.tiers[0][1]:up,off:(s.fix&&st.hit)?s.tiers[st.hit-1][2]:0,unit:up,qty:st.qty,extra:s.extra&&st.extra,base:base,ex:ex,total:base+ex});sub+=base;add+=ex});
  return{items:items,sub:sub,add:add,total:sub+add}}
 function build(){
  SERVICES.forEach(function(s){
