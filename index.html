@@ -260,8 +260,8 @@ function ac(){if(!AC)return null;if(!ctx){try{ctx=new AC()}catch(_){return null}
 function noise(c){if(!nb||nb.sampleRate!==c.sampleRate){var n=Math.floor(c.sampleRate*.05),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;nb=b}return nb}
 function tone(c,d,t,f1,f2,dur,peak){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.02)}
 function click(c,dest,t,down){
- if(down){tone(c,dest,t,2400,2350,.09,.22);tone(c,dest,t,3600,3500,.06,.13)}
- else tone(c,dest,t,3000,2950,.05,.1)
+ if(down){tone(c,dest,t,2400,2350,.09,.42);tone(c,dest,t,3600,3500,.06,.26)}
+ else tone(c,dest,t,3000,2950,.05,.2)
 }
 function play(down){var c=ac();if(!c)return;try{click(c,c.destination,c.currentTime,down)}catch(_){}}
 var hap=null;
