@@ -258,13 +258,10 @@ if(fine&&!reduce){
 var AC=window.AudioContext||window.webkitAudioContext,ctx=null,nb=null,SEL='button,.btn,a[href],[role="button"],summary,label.est-extra,.menu-toggle';
 function ac(){if(!AC)return null;if(!ctx){try{ctx=new AC()}catch(_){return null}}if(ctx.state==='suspended'){try{ctx.resume()}catch(_){}}return ctx}
 function noise(c){if(!nb||nb.sampleRate!==c.sampleRate){var n=Math.floor(c.sampleRate*.05),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;nb=b}return nb}
+function tone(c,d,t,f1,f2,dur,peak){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.02)}
 function click(c,dest,t,down){
- var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=down?1700:2300;lp.Q.value=.5;lp.connect(dest);
- var o=c.createOscillator(),og=c.createGain();o.type='sine';
- if(down){o.frequency.setValueAtTime(430,t);o.frequency.exponentialRampToValueAtTime(260,t+.07);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.34,t+.004);og.gain.exponentialRampToValueAtTime(.0001,t+.08)}
- else{o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(560,t+.04);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.11,t+.003);og.gain.exponentialRampToValueAtTime(.0001,t+.05)}
- o.connect(og);og.connect(lp);o.start(t);o.stop(t+.09);
- var s=c.createBufferSource(),ng=c.createGain();s.buffer=noise(c);ng.gain.setValueAtTime(down?.16:.05,t);ng.gain.exponentialRampToValueAtTime(.001,t+.012);s.connect(ng);ng.connect(lp);s.start(t);s.stop(t+.02)
+ if(down){tone(c,dest,t,2400,2350,.09,.12);tone(c,dest,t,3600,3500,.06,.07)}
+ else tone(c,dest,t,3000,2950,.05,.05)
 }
 function play(down){var c=ac();if(!c)return;try{click(c,c.destination,c.currentTime,down)}catch(_){}}
 var hap=null;
